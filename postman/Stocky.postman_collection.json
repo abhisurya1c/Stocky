@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "Stocky Stock Rewards API",
+    "_postman_id": "8e31d6b2-4e7a-4b45-9b93-81f8e8c6a101",
+    "description": "Postman collection for the Stocky Go/Gin/PostgreSQL assignment (DB: assignment).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "user_101",
+      "type": "string"
+    },
+    {
+      "key": "lastRewardId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. Record Stock Reward (Today)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201 || pm.response.code === 200) {",
+              "  const json = pm.response.json();",
+              "  if (json.reward_id) pm.collectionVariables.set('lastRewardId', json.reward_id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "reward-reliance-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idempotency_key\": \"reward-reliance-001\",\n  \"user_id\": \"{{userId}}\",\n  \"symbol\": \"RELIANCE\",\n  \"quantity\": \"1.250000\",\n  \"reason\": \"ONBOARDING\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reward",
+          "host": ["{{baseUrl}}"],
+          "path": ["reward"]
+        }
+      }
+    },
+    {
+      "name": "3. Record Historical Stock Reward (Past Day)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idempotency_key\": \"reward-tcs-past-001\",\n  \"user_id\": \"{{userId}}\",\n  \"symbol\": \"TCS\",\n  \"quantity\": \"0.750000\",\n  \"reason\": \"TRADING_MILESTONE\",\n  \"rewarded_at\": \"2026-12-10T10:30:00+05:30\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reward",
+          "host": ["{{baseUrl}}"],
+          "path": ["reward"]
+        }
+      }
+    },
+    {
+      "name": "4. Get Today Stocks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/today-stocks/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["today-stocks", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "5. Get Historical INR Valuation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/historical-inr/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["historical-inr", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "6. Get User Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stats/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["stats", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "7. Get User Portfolio (Bonus)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/portfolio/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["portfolio", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "8. Adjust / Reverse Reward",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idempotency_key\": \"adjust-reliance-001\",\n  \"reward_id\": \"{{lastRewardId}}\",\n  \"user_id\": \"{{userId}}\",\n  \"symbol\": \"RELIANCE\",\n  \"delta_quantity\": \"-0.250000\",\n  \"reason\": \"PARTIAL_REFUND_ADJUSTMENT\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reward/adjust",
+          "host": ["{{baseUrl}}"],
+          "path": ["reward", "adjust"]
+        }
+      }
+    },
+    {
+      "name": "9. Apply Corporate Action (Stock Split 2:1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idempotency_key\": \"split-infy-2-1\",\n  \"action_type\": \"SPLIT\",\n  \"source_symbol\": \"INFY\",\n  \"ratio_numerator\": \"2\",\n  \"ratio_denominator\": \"1\",\n  \"notes\": \"2-for-1 stock split\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/corporate-actions",
+          "host": ["{{baseUrl}}"],
+          "path": ["corporate-actions"]
+        }
+      }
+    },
+    {
+      "name": "10. Trigger Hourly Price Refresh Manually",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/prices/refresh",
+          "host": ["{{baseUrl}}"],
+          "path": ["prices", "refresh"]
+        }
+      }
+    },
+    {
+      "name": "11. Check Internal Double-Entry Ledger Balance",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/internal/ledger/balance",
+          "host": ["{{baseUrl}}"],
+          "path": ["internal", "ledger", "balance"]
+        }
+      }
+    }
+  ]
+}
